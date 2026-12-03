@@ -1,139 +1,453 @@
-import { Link } from 'react-router-dom';
-import { projectsData } from '../data/softwareWork';
-import { transmissionLogs } from '../data/logs';
+import { useMemo, useState } from 'react';
+import {
+  VIDEO_CATEGORIES,
+  freelanceServices,
+  shortFormProjects,
+  softwareStack,
+  videoEditingProjects,
+} from '../data/videoEditingWork';
+import VideoProjectCard from '../components/VideoProjectCard';
+import VerticalVideoCard from '../components/VerticalVideoCard';
+import VideoPreviewModal from '../components/VideoPreviewModal';
 
 export default function Home() {
-  // Get the two most recent logs (assuming we can just sort and slice them like in Archives)
-  const recentLogs = [...transmissionLogs]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 2);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [activePreview, setActivePreview] = useState(null);
+  const [showAllProjects, setShowAllProjects] = useState(false);
+  const [formStatus, setFormStatus] = useState('');
+
+  const filteredProjects = useMemo(() => {
+    const base =
+      selectedCategory === 'All'
+        ? showAllProjects
+          ? videoEditingProjects
+          : videoEditingProjects.filter((p) => p.featured)
+        : videoEditingProjects.filter((p) => p.category === selectedCategory);
+    return base;
+  }, [selectedCategory, showAllProjects]);
+
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+
+    if (!endpoint) {
+      setFormStatus(
+        'Form endpoint is not configured yet (VITE_FORMSPREE_ENDPOINT). Please reach out via YouTube or LinkedIn below.'
+      );
+      return;
+    }
+
+    try {
+      setFormStatus('Sending...');
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+
+      if (response.ok) {
+        setFormStatus("Message sent! I'll get back to you soon.");
+        form.reset();
+      } else {
+        setFormStatus('Could not send message. Please try again or reach out via LinkedIn.');
+      }
+    } catch {
+      setFormStatus('Could not send message. Please try again or reach out via LinkedIn.');
+    }
+  };
 
   return (
-    <main className="flex-grow pt-32 pb-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto w-full z-10 relative">
+    <main id="top" className="flex-grow pt-28 md:pt-28 pb-16 w-full z-10 relative">
+      {/* Subtle Ambient Glow */}
+      <div
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[820px] h-[460px] rounded-full opacity-20 blur-[130px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(14,165,255,0.45) 0%, rgba(6,19,33,0) 70%)',
+        }}
+      />
 
-      {/* Background Grid Overlay */}
-      <div className="grid-bg pointer-events-none"></div>
+      {/* SECTION A: HERO */}
+      <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-4 md:pt-10 pb-14 md:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+          {/* Left Copy */}
+          <div className="lg:col-span-6 flex flex-col items-start">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#38BDF8] mb-3">
+              Video Editor &amp; 3D Artist
+            </p>
 
-      {/* Hero Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center mb-32 md:mb-48 reveal-on-scroll mt-10">
-        <div className="flex flex-col items-start">
-          <p className="font-label-sm text-primary-container mb-6 uppercase tracking-[0.4em] flex items-center gap-4">
-            <span className="w-8 h-[1px] bg-primary-container"></span>
-            Developer & Designer
-          </p>
-          <h1 className="font-display text-[40px] md:text-[56px] lg:text-[72px] xl:text-[84px] text-on-surface mb-8 leading-[1.05] tracking-tight max-w-4xl">
-            AI Product Engineer<br />
-          </h1>
-          {/* <p className="font-body-lg text-body-lg text-on-surface-variant mb-12 max-w-2xl leading-relaxed opacity-80 border-l-2 border-surface-container-high pl-6">
-            I am a software developer passionate about creating impactful digital experiences. I specialize in building scalable web applications, immersive AR/VR prototypes, and clean UI designs.
-          </p> */}
-          <div className="flex flex-col sm:flex-row gap-6 w-full sm:w-auto">
-            <Link to="/software" className="group inline-flex items-center justify-center px-8 py-4 bg-primary-container text-black font-label-md uppercase tracking-wider hover:bg-surface-tint transition-all duration-300 rounded-sm w-full sm:w-auto">
-              View My Work
-              <span className="material-symbols-outlined ml-3 transform group-hover:translate-x-1 transition-transform">arrow_forward</span>
-            </Link>
-            <Link to="/contact" className="inline-flex items-center justify-center px-8 py-4 border border-outline-variant text-on-surface font-label-md uppercase tracking-wider hover:border-primary-container hover:text-primary-container transition-all duration-300 rounded-sm w-full sm:w-auto">
-              Get in Touch
-            </Link>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-[#F1F5F9] leading-[1.08] tracking-tight mb-4">
+              Every Frame
+              <br />
+              Has a <span className="text-[#0EA5FF] text-glow">Purpose.</span>
+            </h1>
+
+            <p className="text-base md:text-lg text-[#94A3B8] leading-relaxed max-w-lg mb-7">
+              I edit videos and create 3D visuals for content creators, brands and businesses.
+            </p>
+
+            {/* Primary & Secondary CTAs */}
+            <div className="flex flex-col sm:flex-row gap-3.5 w-full sm:w-auto mb-7">
+              <a
+                href="#work"
+                onClick={(e) => scrollToSection(e, 'work')}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0EA5FF] text-[#061321] font-semibold text-sm md:text-base hover:bg-[#38BDF8] transition-colors shadow-[0_8px_28px_-6px_rgba(14,165,255,0.5)]"
+              >
+                <span className="material-symbols-outlined text-[20px]">play_arrow</span>
+                <span>View My Work</span>
+              </a>
+
+              <a
+                href="#contact"
+                onClick={(e) => scrollToSection(e, 'contact')}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0F172A] border border-slate-700/80 text-[#F1F5F9] font-semibold text-sm md:text-base hover:border-[#0EA5FF] hover:text-[#38BDF8] transition-colors"
+              >
+                <span>Get in Touch</span>
+                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </a>
+            </div>
+
+            {/* 3 Concise Capability Labels */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-[#94A3B8]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#0EA5FF]">check_circle</span>
+                Video Editing
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-[#0EA5FF]">check_circle</span>
+                3D &amp; Motion Graphics
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Hero Image / GIF */}
-        <div className="flex justify-center lg:justify-end items-center relative lg:pl-8 mt-8 lg:mt-0">
-          <div className="absolute inset-0 bg-primary-container/10 blur-[80px] rounded-full transform translate-x-12 translate-y-12"></div>
-          <img
-            src="/images/personal/Photo Burst.gif"
-            alt="Rajat Kumar Gupta"
-            className="w-[85%] h-auto rounded-3xl border border-outline-variant/10 relative z-10 opacity-90 shadow-[0_0_40px_rgba(0,0,0,0.5)] transform hover:rotate-1 hover:scale-[1.02] transition-all duration-500 object-cover"
-          />
+          {/* Right Visual: Editing Workstation */}
+          <div className="lg:col-span-6">
+            <div className="relative rounded-2xl overflow-hidden bg-[#0F172A] border border-slate-700/60 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]">
+              <img
+                src="/images/hero-workstation.jpg"
+                alt="Video editing workstation showing timeline and colour grading"
+                className="w-full aspect-video object-cover block"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061321]/40 via-transparent to-transparent" />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Live Transmissions Section */}
-      <section className="mb-16 reveal-on-scroll">
-        <div className="flex justify-between items-end mb-8 border-b border-surface-container-high pb-4">
-          <h2 className="font-label-md text-on-surface-variant uppercase tracking-[0.3em]">Latest Updates</h2>
-          <Link to="/archives" className="text-primary-container font-label-sm uppercase tracking-widest hover:underline decoration-2 underline-offset-4">
-            View Archives
-          </Link>
+      {/* SECTION B: SELECTED WORK */}
+      <section
+        id="work"
+        className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16 scroll-mt-24"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#F1F5F9] tracking-tight mb-1.5">
+              Selected Work
+            </h2>
+            <p className="text-sm md:text-base text-[#94A3B8]">
+              A few projects that showcase my editing and 3D work.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('All');
+              setShowAllProjects((prev) => !prev);
+            }}
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[#0EA5FF] hover:text-[#38BDF8] transition-colors"
+          >
+            <span>{showAllProjects ? 'Show Featured' : 'View All Work'}</span>
+            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </div>
+
+        {/* Category Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2 mb-8">
+          {VIDEO_CATEGORIES.map((category) => {
+            const isActive = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${isActive
+                  ? 'bg-[#0EA5FF] text-[#061321] font-semibold'
+                  : 'bg-[#0F172A] text-[#94A3B8] border border-slate-800 hover:border-[#0EA5FF]/50 hover:text-[#F1F5F9]'
+                  }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2-Column Landscape Project Grid */}
+        {selectedCategory !== 'Short-form' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredProjects.map((project) => (
+              <VideoProjectCard
+                key={project.id}
+                project={project}
+                onSelect={setActivePreview}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Short-form & Social Video Subsection */}
+        {(selectedCategory === 'All' || selectedCategory === 'Short-form') && (
+          <div className={selectedCategory === 'All' ? 'mt-14 pt-12 border-t border-slate-800/80' : ''}>
+            <div className="mb-6">
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-[#F1F5F9] tracking-tight mb-1.5">
+                Short-form &amp; Reels
+              </h3>
+              <p className="text-sm md:text-base text-[#94A3B8] max-w-2xl">
+                Vertical edits designed for attention, engagement and storytelling across YouTube Shorts, Instagram Reels and social platforms.
+              </p>
+            </div>
+
+            <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible pb-3 md:pb-0 snap-x snap-mandatory -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0">
+              {shortFormProjects.map((project) => (
+                <VerticalVideoCard
+                  key={project.id}
+                  project={project}
+                  onSelect={setActivePreview}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* SECTION C: SERVICES */}
+      <section
+        id="services"
+        className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16 scroll-mt-24"
+      >
+        <div className="mb-8">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-[#F1F5F9] tracking-tight mb-1.5">
+            What I Do
+          </h2>
+          <p className="text-sm md:text-base text-[#94A3B8]">
+            Core services I offer as a freelancer.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {recentLogs.map(log => (
-            <a href={log.link} key={`${log.id}-${log.date}`} className="bento-card p-8 rounded-xl group flex flex-col justify-between min-h-[160px]">
-              <div className="flex justify-between items-start mb-4">
-                <span className="font-label-sm text-primary-container uppercase tracking-widest border border-primary-container/30 px-3 py-1 rounded-full bg-primary-container/5">{log.type}</span>
-                <span className="font-label-sm text-on-surface-variant opacity-60">{log.date}</span>
+          {freelanceServices.map((service) => (
+            <div
+              key={service.id}
+              className="rounded-xl bg-[#0F172A] border border-slate-800/90 p-6 md:p-7 hover:border-[#0EA5FF]/50 transition-colors"
+            >
+              <div className="flex items-start gap-4 mb-5">
+                <div className="w-11 h-11 rounded-lg bg-[#1E293B] border border-slate-700/60 flex items-center justify-center text-[#0EA5FF] shrink-0">
+                  <span className="material-symbols-outlined text-[24px]">{service.icon}</span>
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#F1F5F9] mb-1">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-[#94A3B8] leading-relaxed">
+                    {service.summary}
+                  </p>
+                </div>
               </div>
-              <h3 className="font-headline-md text-on-surface group-hover:text-primary-container transition-colors line-clamp-2 pr-8 relative">
-                {log.title}
-                <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-primary-container">
-                  arrow_forward
-                </span>
-              </h3>
-            </a>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-4 border-t border-slate-800/80">
+                {service.items.map((item) => (
+                  <li key={item} className="flex items-center gap-2 text-sm text-[#F1F5F9]/90">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#0EA5FF] shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* Bento-Box Showcase */}
-      <section className="mb-24 reveal-on-scroll">
-        <div className="flex justify-between items-end mb-8 border-b border-surface-container-high pb-4">
-          <h2 className="font-label-md text-on-surface-variant uppercase tracking-[0.3em]">Featured Work</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6 auto-rows-[280px]">
-
-          {/* Main Software Block */}
-          <Link to="/software" className="bento-card col-span-1 md:col-span-4 lg:col-span-6 row-span-2 relative overflow-hidden group rounded-xl p-8 flex flex-col justify-end">
-            <img src={projectsData[0].media} alt={projectsData[0].title} className="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-opacity duration-700 mix-blend-luminosity group-hover:mix-blend-normal group-hover:scale-105 transform" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent"></div>
-            <div className="relative z-10">
-              <span className="font-label-sm uppercase tracking-widest text-primary-container mb-3 block border-l-2 border-primary-container pl-3">Featured Project</span>
-              <h3 className="font-display text-[32px] md:text-[40px] text-on-surface mb-3 leading-tight">{projectsData[0].title}</h3>
-              <p className="font-body-md text-on-surface-variant line-clamp-2 max-w-md opacity-80">{projectsData[0].description}</p>
+      {/* SECTION D: ABOUT ME */}
+      <section
+        id="about"
+        className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16 scroll-mt-24"
+      >
+        <div className="rounded-2xl bg-[#0F172A] border border-slate-800/90 p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          {/* Profile Photo */}
+          <div className="md:col-span-4 flex justify-center md:justify-start">
+            <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden bg-[#1E293B] border border-slate-700/60 shadow-xl">
+              <img
+                src="/images/personal/Profil_Pic_Round4_flipped.png"
+                alt="Rajat Kumar Gupta — Freelance Video Editor and 3D Artist"
+                loading="lazy"
+                className="w-full h-full object-cover -scale-x-100"
+              />
             </div>
-          </Link>
-
-          {/* Bio / Motivation Block */}
-          <div className="bento-card col-span-1 md:col-span-4 lg:col-span-6 row-span-1 rounded-xl p-8 md:p-10 flex flex-col justify-center relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary-container/5 rounded-full blur-3xl group-hover:bg-primary-container/10 transition-colors"></div>
-            <span className="font-label-sm uppercase tracking-widest text-on-surface-variant mb-4 block">About Me</span>
-            <p className="font-body-lg text-on-surface leading-relaxed max-w-lg">
-              I am an engineer by training with a strong product mindset. I specialize in leveraging LLMs and AI agents to craft streamlined, practical solutions for real-world problems.
-            </p>
           </div>
 
-          {/* AR/VR Block */}
-          <Link to="/ar-vr" className="bento-card col-span-1 md:col-span-2 lg:col-span-3 row-span-1 relative overflow-hidden group rounded-xl p-8 flex flex-col justify-between">
-            <div className="flex justify-end">
-              <span className="material-symbols-outlined text-[32px] text-on-surface-variant opacity-40 group-hover:opacity-100 group-hover:text-primary-container transition-all">view_in_ar</span>
-            </div>
-            <div className="relative z-10 mt-auto">
-              <h3 className="font-headline-md text-on-surface mb-1">AR/VR</h3>
-              <p className="font-label-sm text-on-surface-variant uppercase tracking-wider">Spatial Computing</p>
-            </div>
-          </Link>
+          {/* Bio & Tools */}
+          <div className="md:col-span-8 space-y-5">
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+              A Little About Me
+            </h2>
 
-          {/* Life / Photos Block */}
-          <Link to="/gallery" className="bento-card col-span-1 md:col-span-2 lg:col-span-3 row-span-1 relative overflow-hidden group rounded-xl p-0 flex flex-col justify-center items-center">
-            <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-1 p-1">
-              <img src="/images/personal/DSC_3993.jpg" className="w-full h-full object-cover rounded-tl-lg opacity-50 group-hover:opacity-100 transition-opacity duration-500" alt="Life 1" />
-              <img src="/images/personal/IMG_20190507_085900.jpg" className="w-full h-full object-cover rounded-tr-lg opacity-50 group-hover:opacity-100 transition-opacity duration-500" alt="Life 2" />
-              <img src="/images/personal/IMG_20181103_183229.jpg" className="w-full h-full object-cover rounded-bl-lg opacity-50 group-hover:opacity-100 transition-opacity duration-500" alt="Life 3" />
-              <img src="/images/personal/DSC_7442.JPG" className="w-full h-full object-cover rounded-br-lg opacity-50 group-hover:opacity-100 transition-opacity duration-500" alt="Life 4" />
-            </div>
-            <div className="absolute inset-0 bg-surface/60 group-hover:bg-surface/20 transition-colors duration-500 z-10 flex items-center justify-center backdrop-blur-[1px] group-hover:backdrop-blur-none pointer-events-none">
-              <div className="bg-surface/90 px-6 py-3 rounded-full border border-outline-variant/20 flex items-center gap-2 transform group-hover:scale-105 transition-transform duration-300">
-                <span className="font-label-md text-on-surface uppercase tracking-widest">Life</span>
-                <span className="material-symbols-outlined text-[18px] text-primary-container">arrow_forward</span>
-              </div>
-            </div>
-          </Link>
+            <p className="text-base text-[#94A3B8] leading-relaxed max-w-2xl">
+              I&apos;m an independent video editor and 3D artist focused on turning ideas and raw footage into polished visual content. I enjoy working with creators and businesses to tell clear, engaging stories through editing, motion and 3D.
+            </p>
 
+            {/* Software Badges */}
+            <div className="flex flex-wrap gap-2.5">
+              {softwareStack.map((tool) => (
+                <span
+                  key={tool.name}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#1E293B] border border-slate-700/60 text-xs sm:text-sm font-medium text-[#F1F5F9]"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: tool.color }}
+                  />
+                  {tool.name}
+                </span>
+              ))}
+            </div>
+
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-[#38BDF8]">
+              <span className="w-2 h-2 rounded-full bg-[#0EA5FF] animate-pulse" />
+              Available for freelance projects.
+            </p>
+          </div>
         </div>
       </section>
 
+      {/* SECTION E: CONTACT */}
+      <section
+        id="contact"
+        className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-12 pb-8 scroll-mt-24"
+      >
+        <div className="rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#0B1E36] to-[#0F172A] border border-[#0EA5FF]/30 p-6 sm:p-8 md:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Copy & Direct Links */}
+            <div className="lg:col-span-5 space-y-5">
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                Have a Project in Mind?
+              </h2>
+              <p className="text-base text-[#94A3B8] leading-relaxed">
+                Tell me what you&apos;re working on. Let&apos;s make something good.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href="https://youtube.com/@knightcube"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E293B] border border-slate-700/60 text-sm font-medium text-[#F1F5F9] hover:border-[#0EA5FF] hover:text-[#38BDF8] transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">smart_display</span>
+                  <span>YouTube</span>
+                </a>
+                <a
+                  href="https://linkedin.com/in/knightcube"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E293B] border border-slate-700/60 text-sm font-medium text-[#F1F5F9] hover:border-[#0EA5FF] hover:text-[#38BDF8] transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]">work</span>
+                  <span>LinkedIn</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right Short Project Enquiry Form */}
+            <div className="lg:col-span-7 bg-[#061321]/75 border border-slate-800 rounded-xl p-5 sm:p-6">
+              <form onSubmit={handleContactSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="contact-name" className="text-xs font-medium text-[#94A3B8]">
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    className="bg-[#0F172A] border border-slate-700/80 text-[#F1F5F9] text-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-[#0EA5FF]"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="contact-email" className="text-xs font-medium text-[#94A3B8]">
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    className="bg-[#0F172A] border border-slate-700/80 text-[#F1F5F9] text-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-[#0EA5FF]"
+                  />
+                </div>
+
+                <div className="sm:col-span-2 flex flex-col gap-1.5">
+                  <label htmlFor="contact-type" className="text-xs font-medium text-[#94A3B8]">
+                    Project type
+                  </label>
+                  <select
+                    id="contact-type"
+                    name="projectType"
+                    defaultValue="Video Editing"
+                    className="bg-[#0F172A] border border-slate-700/80 text-[#F1F5F9] text-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-[#0EA5FF]"
+                  >
+                    <option value="Video Editing">Video Editing</option>
+                    <option value="YouTube Editing">YouTube Editing</option>
+                    <option value="Commercial / Promo">Commercial / Promo</option>
+                    <option value="3D & Motion Graphics">3D &amp; Motion Graphics</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2 flex flex-col gap-1.5">
+                  <label htmlFor="contact-message" className="text-xs font-medium text-[#94A3B8]">
+                    Project description
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="3"
+                    required
+                    placeholder="Briefly describe your video or 3D project, timeline, and goals..."
+                    className="bg-[#0F172A] border border-slate-700/80 text-[#F1F5F9] text-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:border-[#0EA5FF] resize-none"
+                  />
+                </div>
+
+                <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0EA5FF] text-[#061321] font-semibold text-sm hover:bg-[#38BDF8] transition-colors"
+                  >
+                    <span>Get in Touch</span>
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+
+                  {formStatus && (
+                    <p className="text-xs text-[#38BDF8] leading-snug">{formStatus}</p>
+                  )}
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <VideoPreviewModal project={activePreview} onClose={() => setActivePreview(null)} />
     </main>
   );
 }

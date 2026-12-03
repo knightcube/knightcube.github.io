@@ -3,12 +3,17 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 
-// Import the newly renamed components
+// New Video Editing & Supporting Creative Portfolio Pages
+import VideoEditingWork from './pages/VideoEditingWork';
+import CreativeOverview from './pages/CreativeOverview';
+import Creative3D from './pages/Creative3D';
+import CreativeMotion from './pages/CreativeMotion';
+
+// Preserved Legacy & Secondary Routes
 import SoftwareWork from './pages/SoftwareWork';
 import ArVrWork from './pages/ArVrWork';
 import AnimationsWork from './pages/AnimationsWork';
 import GraphicsWork from './pages/GraphicsWork';
-
 import CaseStudy from './pages/CaseStudy';
 import Shop from './pages/Shop';
 import Archives from './pages/Archives';
@@ -23,19 +28,24 @@ import Admin from './pages/Admin';
 function App() {
   return (
     <Router>
-      <div className="grid-bg"></div>
+      <div className="grid-bg" />
       <Navbar />
 
       <Routes>
+        {/* Primary Video Editing Portfolio Routes */}
         <Route path="/" element={<Home />} />
+        <Route path="/video-editing" element={<VideoEditingWork />} />
+        <Route path="/creative" element={<CreativeOverview />} />
+        <Route path="/creative/3d" element={<Creative3D />} />
+        <Route path="/creative/motion" element={<CreativeMotion />} />
+        <Route path="/contact" element={<Contact />} />
 
-        {/* Updated Work Routes */}
+        {/* Preserved Case Studies & Secondary/Legacy Routes */}
+        <Route path="/projects/:id" element={<CaseStudy />} />
         <Route path="/software" element={<SoftwareWork />} />
         <Route path="/ar-vr" element={<ArVrWork />} />
         <Route path="/animations" element={<AnimationsWork />} />
         <Route path="/graphics" element={<GraphicsWork />} />
-
-        <Route path="/projects/:id" element={<CaseStudy />} />
         <Route path="/archives" element={<Archives />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/course/:productId" element={<CourseDetails />} />
@@ -43,7 +53,6 @@ function App() {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/contact" element={<Contact />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
 
