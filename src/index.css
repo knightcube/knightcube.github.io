@@ -4,52 +4,67 @@
 
 @layer base {
   html, body {
-    background-color: #050505;
-    color: #e5e2e1;
+    background-color: #061321;
+    color: #F1F5F9;
+    font-family: 'Inter', 'Poppins', sans-serif;
     overflow-x: hidden !important;
-    width: 100vw;
+    width: 100%;
     max-width: 100%;
   }
-  
+
   #root {
     overflow-x: hidden !important;
     width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 }
 
 @layer components {
   .grid-bg {
-    background-image: 
-        linear-gradient(to right, #262626 1px, transparent 1px),
-        linear-gradient(to bottom, #262626 1px, transparent 1px);
-    background-size: 40px 40px;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
     background-position: center top;
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-    position: absolute;
+    mask-image: radial-gradient(ellipse at 50% 20%, black 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 20%, black 30%, transparent 78%);
+    position: fixed;
     inset: 0;
-    z-index: -1;
-    opacity: 0.3;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .studio-card {
+    background-color: #0F172A;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .studio-card:hover {
+    border-color: rgba(14, 165, 255, 0.55);
+    box-shadow: 0 12px 32px -12px rgba(14, 165, 255, 0.18);
   }
 
   .bento-card {
-    background-color: #121212;
-    border: 1px solid #262626;
+    background-color: #0F172A;
+    border: 1px solid rgba(148, 163, 184, 0.14);
     transition: all 0.3s ease;
   }
 
   .bento-card:hover {
-    border-color: #00d1ff;
+    border-color: #0EA5FF;
     transform: translateY(-2px);
   }
 
   .text-glow {
-    text-shadow: 0 0 20px rgba(0, 209, 255, 0.3);
+    text-shadow: 0 0 28px rgba(14, 165, 255, 0.35);
   }
 
   .glass-nav {
-    background: rgba(5, 5, 5, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(6, 19, 33, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 }
