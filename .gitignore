@@ -32,3 +32,5 @@ audit/
 
 
 Thumbs.db
+# Generated Vite cache
+.vite/
