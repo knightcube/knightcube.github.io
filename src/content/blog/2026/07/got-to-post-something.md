@@ -1,10 +1,10 @@
 ---
-title: "Got to post something"
+title: "Speaking on Trending Tech & AR/VR at IIT"
 date: "2026-07-07"
-draft: true
-excerpt: "I gave a talk on Trending Tech at IIT Prayagraj "
-category: ""
-tags: []
+draft: false
+excerpt: "Reflections and stories from my speaking session at IIT Prayagraj introducing students to frontend, backend, and AR/VR in Unity."
+category: "Career & Learning"
+tags: ["speaking", "ar-vr", "events"]
 ---
 
 ## Every picture tells a story.

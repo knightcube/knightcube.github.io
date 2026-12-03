@@ -3,9 +3,14 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
-    background-color: #050505;
-    color: #e5e2e1;
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden !important;
     width: 100vw;
     max-width: 100%;
@@ -14,10 +19,56 @@
   #root {
     overflow-x: hidden !important;
     width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
 }
 
 @layer components {
+  /* Dark Hero Grid Background */
+  .dark-hero-grid {
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse at 60% 40%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 60% 40%, black 30%, transparent 80%);
+  }
+
+  /* Ambient Blue Glow */
+  .hero-glow-blob {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(29, 107, 243, 0.25) 0%, rgba(0, 209, 255, 0.08) 45%, transparent 70%);
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Modern Glass Nav */
+  .glass-header {
+    background: rgba(7, 10, 19, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Pill Buttons */
+  .pill-filter {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .pill-filter.active {
+    background-color: #1d6bf3;
+    color: #ffffff;
+    border-color: #1d6bf3;
+    box-shadow: 0 4px 12px rgba(29, 107, 243, 0.25);
+  }
+
+  /* Legacy compatibility */
   .grid-bg {
     background-image: 
         linear-gradient(to right, #262626 1px, transparent 1px),
@@ -46,10 +97,17 @@
   .text-glow {
     text-shadow: 0 0 20px rgba(0, 209, 255, 0.3);
   }
+}
 
-  .glass-nav {
-    background: rgba(5, 5, 5, 0.8);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
   }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
 }

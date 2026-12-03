@@ -1,10 +1,10 @@
 ---
 title: "I Developed A Students Portal With Google's Antigravity"
 date: "2026-07-07"
-draft: true
-excerpt: ""
-category: ""
-tags: []
+draft: false
+excerpt: "How I built a purpose-built Student Portal to eliminate academic administrative friction, track deadlines, and organize study materials with Google Antigravity."
+category: "Apps"
+tags: ["antigravity", "education", "productivity", "react"]
 ---
 
 ## Introduction
